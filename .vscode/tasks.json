@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build resume studio",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "build"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Install formatter",
+            "type": "shell",
+            "command": "npm",
+            "args": ["install"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format project",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        }
+    ]
+}

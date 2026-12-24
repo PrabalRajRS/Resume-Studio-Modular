@@ -3,6 +3,7 @@
 Run `npm install` then `npm run dev` in this folder. Open the localhost URL.
 
 ## Editing guide
+
 - `src/App.jsx`: application state and actions
 - `src/components/Header.jsx`: top toolbar
 - `src/components/Sidebar.jsx`: content editor, templates and design controls
