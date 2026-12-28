@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    base: '/Resume-Studio-Modular/',
+    base: process.env.VERCEL ? '/' : '/Resume-Studio-Modular/',
 });
