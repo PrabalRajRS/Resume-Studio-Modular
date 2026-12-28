@@ -11,7 +11,10 @@ function App() {
         [zoom, Z] = useState(75),
         [preview, P] = useState(false),
         [notice, N] = useState(''),
-        [saved, S] = useState(true);
+        [saved, S] = useState(true),
+        [addOpen, AO] = useState(false),
+        [sectionName, SN] = useState(''),
+        [sectionError, SE] = useState('');
     const file = useRef(),
         photo = useRef();
     useEffect(() => {
@@ -26,6 +29,14 @@ function App() {
         }, 400);
         return () => clearTimeout(t);
     }, [d]);
+    useEffect(() => {
+        if (!addOpen) return;
+        const closeOnEscape = (e) => {
+            if (e.key === 'Escape') AO(false);
+        };
+        window.addEventListener('keydown', closeOnEscape);
+        return () => window.removeEventListener('keydown', closeOnEscape);
+    }, [addOpen]);
     const update = (k, v) => set((p) => ({ ...p, [k]: v }));
     const section = (id, fn) => set((p) => ({ ...p, sections: p.sections.map((s) => (s.id === id ? fn(s) : s)) }));
     const item = (id, i, k, v) =>
@@ -38,9 +49,18 @@ function App() {
             [a[i], a[j]] = [a[j], a[i]];
             return { ...p, sections: a };
         });
-    const add = () => {
-        const name = prompt('New section name');
-        if (!name?.trim()) return;
+    const openAdd = () => {
+        SN('');
+        SE('');
+        AO(true);
+    };
+    const add = (e) => {
+        e.preventDefault();
+        const name = sectionName.trim();
+        if (!name) {
+            SE('Enter a section name.');
+            return;
+        }
         const id = uid();
         set((p) => ({
             ...p,
@@ -50,6 +70,7 @@ function App() {
             ],
         }));
         O(id);
+        AO(false);
     };
     const choose = (i) => set((p) => ({ ...p, template: i, color: templates[i][2] }));
     function download() {
@@ -126,7 +147,7 @@ function App() {
                         move,
                         item,
                         set,
-                        add,
+                        add: openAdd,
                         choose,
                         download,
                         file,
@@ -137,6 +158,40 @@ function App() {
                 />
                 <ResumePreview {...{ d, zoom, Z, layout, visible }} />
             </div>
+            {addOpen && (
+                <div className="modal-backdrop" onMouseDown={() => AO(false)}>
+                    <form
+                        className="section-modal"
+                        onSubmit={add}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        aria-labelledby="add-section-title"
+                    >
+                        <h2 id="add-section-title">Add a new section</h2>
+                        <p>Give this section a name to add it to your resume.</p>
+                        <label>
+                            Section name
+                            <input
+                                autoFocus
+                                value={sectionName}
+                                onChange={(e) => {
+                                    SN(e.target.value);
+                                    SE('');
+                                }}
+                                placeholder="e.g. Achievements"
+                            />
+                        </label>
+                        {sectionError && <small className="form-error">{sectionError}</small>}
+                        <div className="modal-actions">
+                            <button type="button" onClick={() => AO(false)}>
+                                Cancel
+                            </button>
+                            <button type="submit" className="primary">
+                                Add section
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
             {notice && (
                 <div className="toast" onClick={() => N('')}>
                     {notice} ×

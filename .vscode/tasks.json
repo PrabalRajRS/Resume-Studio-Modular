@@ -27,6 +27,141 @@
             "isBackground": false,
             "problemMatcher": [],
             "group": "build"
+        },
+        {
+            "label": "Format templates",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Build template changes",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "build"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format add section modal",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format templates and photo",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format sidebar scroll fix",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Build sidebar scroll fix",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "build"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format two-column upload fixes",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format sidebar column fix",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Build sidebar column fix",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "build"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format sidebar side option",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format profile and columns",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format column font controls",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format left column controls",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Build left column controls",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "build"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Format right column controls",
+            "type": "shell",
+            "command": "npm",
+            "args": ["run", "format"],
+            "isBackground": false,
+            "problemMatcher": [],
+            "group": "build"
         }
     ]
 }

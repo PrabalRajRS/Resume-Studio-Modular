@@ -7,6 +7,8 @@ import {
     Plus,
     ChevronUp,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Eye,
     EyeOff,
     Trash2,
@@ -62,6 +64,7 @@ export default function Sidebar({
     initial,
 }) {
     const padding = { ...initial.pagePadding, ...d.pagePadding };
+    const sidebarTemplate = templates[d.template]?.[1] === 'sidebar';
     const setPadding = (k) => (e) => update('pagePadding', { ...padding, [k]: +e.target.value });
     return (
         <aside>
@@ -105,11 +108,68 @@ export default function Sidebar({
                                 {field('Phone', 'phone')}
                                 {field('Location', 'location')}
                                 {field('Website / LinkedIn', 'website')}
-                                <button onClick={() => photo.current.click()}>
-                                    <Image size={15} /> Add photo
-                                </button>
-                                <input hidden ref={photo} type="file" accept="image/*" onChange={image} />
-                                {d.photo && <button onClick={() => update('photo', '')}>Remove photo</button>}
+                                {sidebarTemplate && (
+                                    <div className="column-switch">
+                                        <span>Column</span>
+                                        <button
+                                            type="button"
+                                            className={d.headerColumn !== 'right' ? 'active' : ''}
+                                            onClick={() => update('headerColumn', 'left')}
+                                        >
+                                            <ChevronLeft size={15} /> Left
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={d.headerColumn === 'right' ? 'active' : ''}
+                                            onClick={() => update('headerColumn', 'right')}
+                                        >
+                                            Right <ChevronRight size={15} />
+                                        </button>
+                                    </div>
+                                )}
+                                <div className="profile-photo-upload">
+                                    {d.photo && <img src={d.photo} alt="Profile preview" />}
+                                    <label>
+                                        Profile picture
+                                        <input ref={photo} type="file" accept="image/*" onChange={image} />
+                                    </label>
+                                </div>
+                                {d.photo && (
+                                    <button onClick={() => update('photo', '')}>
+                                        <Trash2 size={15} /> Remove photo
+                                    </button>
+                                )}
+                                {d.photo && (
+                                    <label>
+                                        Profile picture size: {d.photoSize || 70} px
+                                        <input
+                                            type="range"
+                                            min="40"
+                                            max="140"
+                                            value={d.photoSize || 70}
+                                            onChange={(e) => update('photoSize', +e.target.value)}
+                                        />
+                                    </label>
+                                )}
+                                {!sidebarTemplate && (
+                                    <div className="column-switch">
+                                        <span>Photo position</span>
+                                        <button
+                                            type="button"
+                                            className={d.photoSide !== 'right' ? 'active' : ''}
+                                            onClick={() => update('photoSide', 'left')}
+                                        >
+                                            <ChevronLeft size={15} /> Left
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={d.photoSide === 'right' ? 'active' : ''}
+                                            onClick={() => update('photoSide', 'right')}
+                                        >
+                                            Right <ChevronRight size={15} />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
                         <button className="sectionhead" onClick={() => O(open === 'Summary' ? '' : 'Summary')}>
@@ -122,6 +182,25 @@ export default function Sidebar({
                                     value={d.summary}
                                     onChange={(e) => update('summary', e.target.value)}
                                 />
+                                {sidebarTemplate && (
+                                    <div className="column-switch">
+                                        <span>Column</span>
+                                        <button
+                                            type="button"
+                                            className={d.summaryColumn === 'left' ? 'active' : ''}
+                                            onClick={() => update('summaryColumn', 'left')}
+                                        >
+                                            <ChevronLeft size={15} /> Left
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={d.summaryColumn !== 'left' ? 'active' : ''}
+                                            onClick={() => update('summaryColumn', 'right')}
+                                        >
+                                            Right <ChevronRight size={15} />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
                         {d.sections.map((s, i) => {
@@ -150,6 +229,27 @@ export default function Sidebar({
                                                     }
                                                 />
                                             </label>
+                                            {sidebarTemplate && (
+                                                <div className="column-switch">
+                                                    <span>Column</span>
+                                                    <button
+                                                        type="button"
+                                                        className={s.column === 'left' ? 'active' : ''}
+                                                        onClick={() => section(s.id, (a) => ({ ...a, column: 'left' }))}
+                                                    >
+                                                        <ChevronLeft size={15} /> Left
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={s.column !== 'left' ? 'active' : ''}
+                                                        onClick={() =>
+                                                            section(s.id, (a) => ({ ...a, column: 'right' }))
+                                                        }
+                                                    >
+                                                        Right <ChevronRight size={15} />
+                                                    </button>
+                                                </div>
+                                            )}
                                             <div className="tools">
                                                 <button title="Move up" onClick={() => move(i, -1)}>
                                                     <ChevronUp size={15} />
@@ -254,7 +354,15 @@ export default function Sidebar({
                                             ? 'Two column'
                                             : kind === 'editorial'
                                               ? 'Editorial'
-                                              : 'Single column'}
+                                              : kind === 'modern'
+                                                ? 'Modern'
+                                                : kind === 'minimal'
+                                                  ? 'Minimal'
+                                                  : kind === 'executive'
+                                                    ? 'Executive'
+                                                    : kind === 'creative'
+                                                      ? 'Creative'
+                                                      : 'Single column'}
                                     </small>
                                 </button>
                             ))}
@@ -299,6 +407,62 @@ export default function Sidebar({
                                     ))}
                                 </select>
                             </label>
+                            {sidebarTemplate && (
+                                <>
+                                    <label>
+                                        Left column font
+                                        <select
+                                            value={d.sidebarFont || 'Arial'}
+                                            onChange={(e) => update('sidebarFont', e.target.value)}
+                                        >
+                                            {[
+                                                'Arial',
+                                                'Georgia',
+                                                'Verdana',
+                                                'Trebuchet MS',
+                                                'Times New Roman',
+                                                'Courier New',
+                                            ].map((f) => (
+                                                <option key={f}>{f}</option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label>
+                                        Left column text color
+                                        <input
+                                            type="color"
+                                            value={d.sidebarTextColor || '#ffffff'}
+                                            onChange={(e) => update('sidebarTextColor', e.target.value)}
+                                        />
+                                    </label>
+                                    <label>
+                                        Right column font
+                                        <select
+                                            value={d.rightColumnFont || 'Arial'}
+                                            onChange={(e) => update('rightColumnFont', e.target.value)}
+                                        >
+                                            {[
+                                                'Arial',
+                                                'Georgia',
+                                                'Verdana',
+                                                'Trebuchet MS',
+                                                'Times New Roman',
+                                                'Courier New',
+                                            ].map((f) => (
+                                                <option key={f}>{f}</option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label>
+                                        Right column text color
+                                        <input
+                                            type="color"
+                                            value={d.rightColumnTextColor || '#202938'}
+                                            onChange={(e) => update('rightColumnTextColor', e.target.value)}
+                                        />
+                                    </label>
+                                </>
+                            )}
                             <label>
                                 Body font size: {d.size} pt
                                 <input
@@ -336,6 +500,18 @@ export default function Sidebar({
                                     <option value="multiple">Multiple pages</option>
                                 </select>
                             </label>
+                            {templates[d.template]?.[1] === 'sidebar' && (
+                                <label>
+                                    Sidebar side
+                                    <select
+                                        value={d.sidebarSide || 'left'}
+                                        onChange={(e) => update('sidebarSide', e.target.value)}
+                                    >
+                                        <option value="left">Left column</option>
+                                        <option value="right">Right column</option>
+                                    </select>
+                                </label>
+                            )}
                             <details className="padding-settings">
                                 <summary>Page padding</summary>
                                 <div className="padding-fields">

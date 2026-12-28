@@ -98,12 +98,15 @@ select:focus-visible {
 .workspace {
     display: grid;
     grid-template-columns: 355px minmax(0, 1fr);
-    min-height: calc(100vh - 72px);
+    height: calc(100vh - 72px);
+    min-height: 0;
 }
 aside {
     background: white;
     border-right: 1px solid #dfe4ee;
     min-width: 0;
+    height: 100%;
+    overflow-y: auto;
 }
 nav {
     display: flex;
@@ -111,7 +114,7 @@ nav {
     gap: 4px;
     border-bottom: 1px solid #e4e8f0;
     position: sticky;
-    top: 72px;
+    top: 0;
     background: white;
     z-index: 3;
 }
@@ -222,10 +225,56 @@ nav .active {
     height: 40px;
     padding: 3px !important;
 }
+.profile-photo-upload {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.profile-photo-upload > img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #e2e8f0;
+}
+.profile-photo-upload label {
+    flex: 1;
+}
+.profile-photo-upload input[type='file'] {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #d5dce8;
+    border-radius: 8px;
+    background: white;
+}
 .fields .check {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+.column-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+.column-switch > span {
+    margin-right: auto;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+.column-switch button {
+    padding: 6px 8px;
+    font-size: 11px;
+}
+.column-switch button.active {
+    background: #eeedff;
+    border-color: #a5b4fc;
+    color: #4f46e5;
 }
 .entry {
     padding: 12px;
@@ -324,6 +373,46 @@ nav .active {
     border-bottom: 2px solid var(--accent);
     background: transparent;
 }
+.mini.modern .minihead {
+    width: 100%;
+    height: 28px;
+    border-radius: 3px;
+}
+.mini.modern .minibody {
+    border-left: 3px solid var(--accent);
+    padding-left: 8px;
+}
+.mini.minimal .minihead {
+    width: 55%;
+    height: 16px;
+    background: #334155;
+}
+.mini.minimal .minibody i {
+    background: #94a3b8;
+}
+.mini.executive .minihead {
+    width: 100%;
+    height: 8px;
+    background: var(--accent);
+}
+.mini.executive .minibody {
+    border-top: 2px solid #94a3b8;
+    padding-top: 8px;
+}
+.mini.creative:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 100%;
+    background: var(--accent);
+}
+.mini.creative .minihead {
+    width: 65%;
+    background: var(--accent);
+    border-radius: 12px 0 12px 0;
+}
 .swatches {
     display: flex;
     gap: 8px;
@@ -337,6 +426,7 @@ nav .active {
 }
 .canvas {
     min-width: 0;
+    height: 100%;
     padding: 20px 24px 50px;
     overflow: auto;
     background-color: #eef1f7;
@@ -411,12 +501,18 @@ nav .active {
     color: var(--accent);
 }
 .portrait {
-    float: right;
-    width: 70px;
-    height: 70px;
+    width: var(--photo-size, 70px);
+    height: var(--photo-size, 70px);
     object-fit: cover;
     border-radius: 50%;
-    margin-left: 12px;
+}
+.portrait.photo-left {
+    float: left;
+    margin: 0 12px 8px 0;
+}
+.portrait.photo-right {
+    float: right;
+    margin: 0 0 8px 12px;
 }
 .resumebody section {
     margin: 0 0 var(--space);
@@ -462,25 +558,154 @@ nav .active {
     letter-spacing: 1.5px;
 }
 .paper.sidebar {
-    border-left: 12mm solid var(--accent);
-    padding-left: 12mm;
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    column-gap: 0;
+    border-left: 0;
+    padding: 0;
+}
+.paper.sidebar::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 32%;
+    background: var(--accent);
+    z-index: 0;
+}
+.paper.sidebar.right {
+    grid-template-columns: minmax(0, 1fr) 32%;
+}
+.paper.sidebar.right::before {
+    left: auto;
+    right: 0;
 }
 .paper.sidebar .resumeheader {
-    background: var(--accent);
-    color: white;
-    padding: 14px;
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    background: transparent;
+    color: var(--sidebar-text);
+    font-family: var(--sidebar-font), sans-serif;
+    padding: 0 0 15px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
+}
+.paper.sidebar .sidebar-column {
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+}
+.paper.sidebar .sidebar-left {
+    grid-column: 1;
+    padding: var(--page-padding-top) 12mm var(--page-padding-bottom) var(--page-padding-left);
+}
+.paper.sidebar .sidebar-right {
+    grid-column: 2;
+    padding: var(--page-padding-top) var(--page-padding-right) var(--page-padding-bottom) 8mm;
+    color: var(--right-column-text);
+    font-family: var(--right-column-font), sans-serif;
+}
+.paper.sidebar .sidebar-column .resumebody {
+    min-height: 100%;
+}
+.paper.sidebar.right .sidebar-left {
+    grid-column: 1;
+    padding: var(--page-padding-top) 8mm var(--page-padding-bottom) var(--page-padding-left);
+}
+.paper.sidebar.right .sidebar-right {
+    grid-column: 2;
+    padding: var(--page-padding-top) var(--page-padding-right) var(--page-padding-bottom) 12mm;
 }
 .paper.sidebar .resumeheader h1,
+.paper.sidebar .role,
 .paper.sidebar .contacts,
 .paper.sidebar .contacts svg {
-    color: white;
+    color: var(--sidebar-text);
+}
+.paper.sidebar .portrait {
+    float: none;
+    display: block;
+    margin: 0 0 12px;
 }
 .paper.sidebar .resumebody h3 {
     border-left: 4px solid var(--accent);
     padding-left: 8px;
     border-bottom: 0;
+}
+.paper.sidebar .sidebar-right .resumebody h3,
+.paper.sidebar .sidebar-right .sub {
+    color: var(--right-column-text);
+}
+.paper.modern .resumeheader {
+    background: var(--accent);
+    color: white;
+    margin: -15mm -17mm 20px;
+    padding: 15mm 17mm 12mm;
+    border: 0;
+}
+.paper.modern .resumeheader h1,
+.paper.modern .contacts,
+.paper.modern .contacts svg {
+    color: white;
+}
+.paper.modern .resumeheader h1 {
+    font-size: 29pt;
+}
+.paper.modern .resumebody h3 {
+    border-left: 4px solid var(--accent);
+    padding: 2px 0 2px 8px;
+    border-bottom: 0;
+}
+.paper.minimal .resumeheader {
+    border-bottom: 1px solid #94a3b8;
+}
+.paper.minimal .resumeheader h1 {
+    color: #334155;
+    font-weight: 400;
+    letter-spacing: 2px;
+}
+.paper.minimal .role {
+    color: var(--accent);
+    font-weight: 500;
+}
+.paper.minimal .resumebody h3 {
+    color: #334155;
+    border-bottom: 1px solid #cbd5e1;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+}
+.paper.executive .resumeheader {
+    border-top: 5px solid var(--accent);
+    border-bottom: 1px solid #94a3b8;
+    padding-top: 14px;
+}
+.paper.executive .resumeheader h1 {
+    color: #1e293b;
+    font-family: Georgia, serif;
+}
+.paper.executive .resumebody h3 {
+    color: #1e293b;
+    border-bottom: 2px solid var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.paper.creative .resumeheader {
+    border-left: 8mm solid var(--accent);
+    padding-left: 12mm;
+}
+.paper.creative .resumeheader h1 {
+    color: var(--accent);
+    font-size: 30pt;
+}
+.paper.creative .resumebody h3 {
+    display: inline-block;
+    color: white;
+    background: var(--accent);
+    border: 0;
+    border-radius: 2px 10px 2px 10px;
+    padding: 4px 10px;
+    margin-bottom: 9px;
 }
 .previewing {
     grid-template-columns: 1fr;
@@ -497,6 +722,54 @@ nav .active {
     padding: 12px 18px;
     border-radius: 10px;
     cursor: pointer;
+}
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(15 23 42 / 55%);
+}
+.section-modal {
+    width: min(420px, 100%);
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 24px 64px rgb(15 23 42 / 35%);
+}
+.section-modal h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+}
+.section-modal p {
+    margin: 0 0 18px;
+    color: #64748b;
+}
+.section-modal label {
+    display: grid;
+    gap: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+.section-modal input {
+    width: 100%;
+    border: 1px solid #d5dce8;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.form-error {
+    display: block;
+    margin-top: 6px;
+    color: #b91c1c;
+}
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
 }
 .paperwrap {
     overflow: visible;
@@ -539,12 +812,17 @@ button svg {
     .workspace {
         display: flex;
         flex-direction: column;
+        height: auto;
+        min-height: 0;
     }
     aside {
         border-right: 0;
+        height: auto;
+        overflow: visible;
     }
     .canvas {
-        overflow: auto;
+        overflow: visible;
+        height: auto;
         min-height: 500px;
     }
     .topactions button {

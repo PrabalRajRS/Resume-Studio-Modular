@@ -12,7 +12,16 @@ function paperStyle(d, pageHeight) {
         '--headweight': d.bold ? 700 : 400,
         '--substyle': d.italic ? 'italic' : 'normal',
         '--decoration': d.underline ? 'underline' : 'none',
-        padding: `${padding.top}mm ${padding.right}mm ${padding.bottom}mm ${padding.left}mm`,
+        '--sidebar-font': d.sidebarFont || 'Arial',
+        '--sidebar-text': d.sidebarTextColor || '#ffffff',
+        '--right-column-font': d.rightColumnFont || 'Arial',
+        '--right-column-text': d.rightColumnTextColor || '#202938',
+        '--page-padding-top': `${padding.top}mm`,
+        '--page-padding-right': `${padding.right}mm`,
+        '--page-padding-bottom': `${padding.bottom}mm`,
+        '--page-padding-left': `${padding.left}mm`,
+        padding:
+            'var(--page-padding-top) var(--page-padding-right) var(--page-padding-bottom) var(--page-padding-left)',
         minHeight: pageHeight,
         height: pageHeight,
     };
@@ -21,7 +30,14 @@ function paperStyle(d, pageHeight) {
 function Header({ d, ...props }) {
     return (
         <div {...props} className="resumeheader">
-            {d.photo && <img className="portrait" src={d.photo} />}
+            {d.photo && (
+                <img
+                    className={'portrait photo-' + (d.photoSide || 'left')}
+                    src={d.photo}
+                    alt="Profile"
+                    style={{ '--photo-size': `${d.photoSize || 70}px` }}
+                />
+            )}
             <h1>{d.name}</h1>
             <div className="role">{d.role}</div>
             <div className="contacts">
@@ -65,10 +81,11 @@ function Entry({ d, a, forceBullet = false }) {
 }
 
 function buildBlocks(d, visible) {
-    const blocks = [{ id: 'header', node: <Header d={d} /> }];
+    const blocks = [{ id: 'header', column: d.headerColumn || 'left', node: <Header d={d} /> }];
     if (d.summary) {
         blocks.push({
             id: 'summary',
+            column: d.summaryColumn || 'right',
             node: (
                 <section>
                     <h3>Professional summary</h3>
@@ -86,6 +103,7 @@ function buildBlocks(d, visible) {
 
             blocks.push({
                 id: `${id}-0`,
+                column: s.column || 'right',
                 node: (
                     <section>
                         {itemIndex === 0 && <h3>{s.name}</h3>}
@@ -97,6 +115,7 @@ function buildBlocks(d, visible) {
             lines.slice(1).forEach((line, lineIndex) => {
                 blocks.push({
                     id: `${id}-${lineIndex + 1}`,
+                    column: s.column || 'right',
                     node: (
                         <section>
                             <Entry
@@ -112,6 +131,36 @@ function buildBlocks(d, visible) {
     });
 
     return blocks;
+}
+
+function SidebarColumns({ blocks, ids, blockMap, blockColumns }) {
+    const selected = ids ? ids.map((id) => ({ id, node: blockMap.get(id), column: blockColumns.get(id) })) : blocks;
+    const renderColumn = (column) => {
+        const items = selected.filter((b) => b.column === column);
+        const header = items.find((b) => b.id === 'header');
+        const body = items.filter((b) => b.id !== 'header');
+        return (
+            <>
+                {header &&
+                    React.cloneElement(header.node, {
+                        'data-block-id': header.id,
+                        key: header.id,
+                    })}
+                {body.length > 0 && (
+                    <div className="resumebody">
+                        {body.map((b) => React.cloneElement(b.node, { 'data-block-id': b.id, key: b.id }))}
+                    </div>
+                )}
+            </>
+        );
+    };
+
+    return (
+        <>
+            <div className="sidebar-column sidebar-left">{renderColumn('left')}</div>
+            <div className="sidebar-column sidebar-right">{renderColumn('right')}</div>
+        </>
+    );
 }
 
 function pageCapacity(paper) {
@@ -133,8 +182,10 @@ export default function ResumePreview({ d, zoom, Z, layout, visible }) {
     const [currentPage, setCurrentPage] = useState(0);
     const pageHeight = d.format === 'Letter' ? '279.4mm' : '297mm';
     const pageMode = d.pageMode || 'single';
+    const sidebarSide = d.sidebarSide || 'left';
     const blocks = buildBlocks(d, visible);
     const blockMap = new Map(blocks.map((b) => [b.id, b.node]));
+    const blockColumns = new Map(blocks.map((b) => [b.id, b.column]));
 
     useLayoutEffect(() => {
         const resize = () => {
@@ -231,9 +282,39 @@ export default function ResumePreview({ d, zoom, Z, layout, visible }) {
                     <>
                         <div ref={stack} className="paper-stack">
                             {visiblePage.length > 0 && (
-                                <article className={'paper page-sheet ' + layout} style={multiStyle}>
-                                    {visiblePage.map((id) =>
-                                        React.cloneElement(blockMap.get(id), { 'data-block-id': id, key: id })
+                                <article
+                                    className={
+                                        'paper page-sheet ' +
+                                        layout +
+                                        (layout === 'sidebar' && sidebarSide === 'right' ? ' right' : '')
+                                    }
+                                    style={multiStyle}
+                                >
+                                    {layout === 'sidebar' ? (
+                                        <SidebarColumns
+                                            blocks={blocks}
+                                            ids={visiblePage}
+                                            blockMap={blockMap}
+                                            blockColumns={blockColumns}
+                                        />
+                                    ) : (
+                                        <>
+                                            {visiblePage.includes('header') &&
+                                                React.cloneElement(blockMap.get('header'), {
+                                                    'data-block-id': 'header',
+                                                    key: 'header',
+                                                })}
+                                            <div className="resumebody">
+                                                {visiblePage
+                                                    .filter((id) => id !== 'header')
+                                                    .map((id) =>
+                                                        React.cloneElement(blockMap.get(id), {
+                                                            'data-block-id': id,
+                                                            key: id,
+                                                        })
+                                                    )}
+                                            </div>
+                                        </>
                                     )}
                                     <span className="page-number">
                                         Page {currentPage + 1} of {pages.length}
@@ -250,24 +331,36 @@ export default function ResumePreview({ d, zoom, Z, layout, visible }) {
                         </article>
                     </>
                 ) : (
-                    <article ref={paper} className={'paper ' + layout} style={singleStyle}>
-                        <Header d={d} />
-                        <div className="resumebody">
-                            {d.summary && (
-                                <section>
-                                    <h3>Professional summary</h3>
-                                    <p>{d.summary}</p>
-                                </section>
-                            )}
-                            {visible.map((s) => (
-                                <section key={s.id}>
-                                    <h3>{s.name}</h3>
-                                    {s.items.map((a, i) => (
-                                        <Entry key={i} d={d} a={a} />
+                    <article
+                        ref={paper}
+                        className={
+                            'paper ' + layout + (layout === 'sidebar' && sidebarSide === 'right' ? ' right' : '')
+                        }
+                        style={singleStyle}
+                    >
+                        {layout === 'sidebar' ? (
+                            <SidebarColumns blocks={blocks} blockMap={blockMap} blockColumns={blockColumns} />
+                        ) : (
+                            <>
+                                <Header d={d} />
+                                <div className="resumebody">
+                                    {d.summary && (
+                                        <section>
+                                            <h3>Professional summary</h3>
+                                            <p>{d.summary}</p>
+                                        </section>
+                                    )}
+                                    {visible.map((s) => (
+                                        <section key={s.id}>
+                                            <h3>{s.name}</h3>
+                                            {s.items.map((a, i) => (
+                                                <Entry key={i} d={d} a={a} />
+                                            ))}
+                                        </section>
                                     ))}
-                                </section>
-                            ))}
-                        </div>
+                                </div>
+                            </>
+                        )}
                     </article>
                 )}
             </div>
